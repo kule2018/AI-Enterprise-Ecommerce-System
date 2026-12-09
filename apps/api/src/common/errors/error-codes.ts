@@ -1,0 +1,87 @@
+/**
+ * 业务错误码表（文档 24.2「错误码规范」）。
+ *
+ * 规则：
+ * - 业务码 5 位：前 3 位对齐 HTTP 状态（4xx/5xx），后 2 位为业务序号；
+ * - 0 表示成功；
+ * - 错误响应统一包含 code / message / traceId / details。
+ */
+export enum BizCode {
+  SUCCESS = 0,
+
+  // ---------- 4xx 参数与业务校验 ----------
+  INVALID_PARAM = 40001,
+  RESOURCE_NOT_FOUND = 40400,
+  STATE_CONFLICT = 40900,
+  DUPLICATE_SUBMIT = 40901,
+
+  // ---------- 401 认证 ----------
+  UNAUTHORIZED = 40100,
+  SIGNATURE_INVALID = 40110,
+  TOKEN_EXPIRED = 40111,
+  TOKEN_INVALID = 40112,
+  APP_SECRET_INVALID = 40113,
+
+  // ---------- 403 授权 ----------
+  FORBIDDEN = 40300,
+  APP_DISABLED = 40310,
+  SCOPE_DENIED = 40311,
+  CALLBACK_NOT_ALLOWED = 40312,
+
+  // ---------- 404 资源 ----------
+  APP_NOT_FOUND = 40410,
+  SUBSCRIPTION_NOT_FOUND = 40411,
+  DELIVERY_NOT_FOUND = 40412,
+  RATE_NOT_FOUND = 40413,
+  CURRENCY_NOT_FOUND = 40414,
+
+  // ---------- 409 状态冲突 ----------
+  APP_ALREADY_EXISTS = 40910,
+  SUBSCRIPTION_DUPLICATED = 40911,
+  SUBSCRIPTION_ALREADY_EXISTS = 40912,
+  SPLIT_ALREADY_CONFIRMED = 40913,
+  STOCKTAKE_STATE_CONFLICT = 40914,
+
+  // ---------- 429 限流配额 ----------
+  RATE_LIMITED = 42910,
+  QUOTA_EXCEEDED = 42911,
+
+  // ---------- 5xx 服务端 ----------
+  INTERNAL_ERROR = 50000,
+  WEBHOOK_DELIVERY_FAILED = 50020,
+  CONVERT_FAILED = 50030,
+  SPLIT_AMOUNT_EXCEEDED = 50040,
+}
+
+/** 业务码 → HTTP 状态码映射 */
+export const BIZ_CODE_HTTP_STATUS: Record<number, number> = {
+  [BizCode.INVALID_PARAM]: 400,
+  [BizCode.RESOURCE_NOT_FOUND]: 404,
+  [BizCode.STATE_CONFLICT]: 409,
+  [BizCode.DUPLICATE_SUBMIT]: 409,
+  [BizCode.UNAUTHORIZED]: 401,
+  [BizCode.SIGNATURE_INVALID]: 401,
+  [BizCode.TOKEN_EXPIRED]: 401,
+  [BizCode.TOKEN_INVALID]: 401,
+  [BizCode.APP_SECRET_INVALID]: 401,
+  [BizCode.FORBIDDEN]: 403,
+  [BizCode.APP_DISABLED]: 403,
+  [BizCode.SCOPE_DENIED]: 403,
+  [BizCode.CALLBACK_NOT_ALLOWED]: 403,
+  [BizCode.APP_NOT_FOUND]: 404,
+  [BizCode.SUBSCRIPTION_NOT_FOUND]: 404,
+  [BizCode.DELIVERY_NOT_FOUND]: 404,
+  [BizCode.RATE_NOT_FOUND]: 404,
+  [BizCode.CURRENCY_NOT_FOUND]: 404,
+  [BizCode.APP_ALREADY_EXISTS]: 409,
+  [BizCode.SUBSCRIPTION_DUPLICATED]: 409,
+  [BizCode.SUBSCRIPTION_ALREADY_EXISTS]: 409,
+  [BizCode.SPLIT_ALREADY_CONFIRMED]: 409,
+  [BizCode.STOCKTAKE_STATE_CONFLICT]: 409,
+  [BizCode.RATE_LIMITED]: 429,
+  [BizCode.QUOTA_EXCEEDED]: 429,
+  [BizCode.INTERNAL_ERROR]: 500,
+  [BizCode.WEBHOOK_DELIVERY_FAILED]: 502,
+  [BizCode.CONVERT_FAILED]: 500,
+  [BizCode.SPLIT_AMOUNT_EXCEEDED]: 500,
+};

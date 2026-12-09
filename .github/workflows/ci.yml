@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  quality-gate:
+    name: 类型检查 · 单测 · 构建
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: API 类型检查
+        run: npm run typecheck --workspace apps/api
+
+      - name: AI Agent 类型检查
+        run: npm run typecheck --workspace apps/ai-agent
+
+      - name: Web 类型检查
+        run: npm run typecheck --workspace apps/web
+
+      - name: 后端单元测试
+        run: npm run test --workspace apps/api
+
+      - name: 构建 API
+        run: npm run build --workspace apps/api
+
+      - name: 构建 AI Agent
+        run: npm run build --workspace apps/ai-agent
+
+      - name: 构建 Web
+        run: npm run build --workspace apps/web
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            apps/api/dist
+            apps/ai-agent/dist
+            apps/web/dist
+          retention-days: 7
+
+  docker-image:
+    name: 镜像构建
+    runs-on: ubuntu-latest
+    needs: quality-gate
+    if: github.event_name == 'push'
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 构建镜像
+        run: docker build -t ecommerce:${GITHUB_SHA::8} .
+
+      - name: 输出镜像标签
+        run: echo "镜像 tag 与 commit SHA 对应：ecommerce:${GITHUB_SHA::8}"

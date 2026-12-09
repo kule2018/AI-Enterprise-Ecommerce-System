@@ -1,0 +1,28 @@
+{
+  "name": "ai-enterprise-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 企业级电商交易系统 · B2C/B2B/B2B2C/S2B2C 多模式统一交易平台",
+  "workspaces": [
+    "apps/api",
+    "apps/ai-agent",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace apps/api && npm run build --workspace apps/ai-agent && npm run build --workspace apps/web",
+    "build:api": "npm run build --workspace apps/api",
+    "build:web": "npm run build --workspace apps/web",
+    "dev:api": "npm run start:dev --workspace apps/api",
+    "dev:agent": "npm run start:dev --workspace apps/ai-agent",
+    "dev:web": "npm run dev --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/api && npm run typecheck --workspace apps/ai-agent && npm run typecheck --workspace apps/web",
+    "test": "npm run test --workspace apps/api",
+    "e2e": "npm run e2e --workspace apps/api",
+    "seed": "npm run seed --workspace apps/api",
+    "lint": "npm run lint --workspace apps/api"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {}
+}
